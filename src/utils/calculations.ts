@@ -1,5 +1,24 @@
 import type { ExerciseLog, ProgressData } from '../types';
 
+// Epley formula: 1RM = Weight × (1 + Reps / 30)
+export function calculate1RM(weightKg: number, reps: number): number {
+  if (reps <= 0 || weightKg <= 0) return 0;
+  if (reps === 1) return weightKg;
+  return Math.round(weightKg * (1 + reps / 30) * 10) / 10;
+}
+
+// Best 1RM from all sets in an exercise
+export function calculateExercise1RM(exercise: ExerciseLog): number {
+  let best = 0;
+  for (const set of exercise.sets) {
+    if (set.weightKg > 0 && set.reps > 0) {
+      const rm = calculate1RM(set.weightKg, set.reps);
+      if (rm > best) best = rm;
+    }
+  }
+  return best;
+}
+
 export function calculateVolume(exercise: ExerciseLog): number {
   return exercise.sets.reduce((sum, set) => sum + set.weightKg * set.reps, 0);
 }
@@ -42,6 +61,44 @@ export function aggregateMuscleGroupVolume(
 }
 
 export const EXERCISE_MUSCLE_MAP: Record<string, string[]> = {
+  // Monday: Chest + Back + Shoulders + Triceps + Biceps
+  'Incline Chest Press': ['Chest', 'Shoulders'],
+  'Cable Fly': ['Chest'],
+  'Lat Pulldown': ['Back', 'Biceps'],
+  'Overhead Press': ['Shoulders'],
+  'Row Machine 2 Var 2': ['Back'],
+  'Triceps Push Down': ['Triceps'],
+  'Spider Curl': ['Biceps'],
+  // Tuesday: Legs + Abs
+  'Low-Foot Placement Leg Press': ['Quads', 'Legs', 'Hamstrings'],
+  'Hamstring Curl': ['Hamstrings', 'Legs'],
+  'Leg Extension': ['Quads', 'Legs'],
+  'Calf Raise': ['Calves', 'Legs'],
+  'Standing Calf Raise': ['Calves', 'Legs'],
+  'Cable Crunches': ['Abs'],
+  'Oblique Side Switches': ['Abs', 'Core'],
+  // Thursday: Back + Shoulders + Core
+  'Pull Down': ['Back', 'Biceps'],
+  'Row Machine 1 Var 2': ['Back', 'Biceps'],
+  '1-Hand Lat Pulldown': ['Back', 'Biceps'],
+  'Archer Pull': ['Back', 'Biceps'],
+  'Bent-Over Dumbbell Reverse Fly': ['Shoulders', 'Back'],
+  'Face Pulls': ['Shoulders', 'Core'],
+  'Front Lever Progression': ['Back', 'Core', 'Abs'],
+  'Dead Hang': ['Back', 'Forearms'],
+  // Friday: Legs + Abs (Abductors/Adductors focus)
+  'Low-Foot Leg Press': ['Quads', 'Legs', 'Hamstrings'],
+  'Adduction Machine': ['Adductors', 'Legs'],
+  'Abduction Machine': ['Adductors', 'Legs'],
+  'Floor Crunches / Hanging Knee Raises': ['Abs', 'Core'],
+  // Saturday: Chest + Triceps + Biceps + Forearms
+  'Yellow Machine Chest Press': ['Chest'],
+  'Lower Chest Cable Pulldown': ['Chest'],
+  'Cable Fly 55 Degree': ['Chest'],
+  'Triceps Overhead Extension': ['Triceps'],
+  'Biceps Curl / Cable Curl': ['Biceps', 'Forearms'],
+  'Wrist Flexion & Extension Superset': ['Forearms'],
+  // Legacy exercises
   'Bench Press': ['Chest', 'Shoulders'],
   'Incline Dumbbell Press': ['Chest', 'Shoulders'],
   'Incline Bench Press': ['Chest', 'Shoulders'],
@@ -49,10 +106,10 @@ export const EXERCISE_MUSCLE_MAP: Record<string, string[]> = {
   'Push-Ups': ['Chest', 'Shoulders'],
   'Shoulder Press': ['Shoulders'],
   'Lateral Raises': ['Shoulders'],
-  'Face Pull': ['Shoulders', 'Back'],
+  'Face Pull': ['Shoulders'],
   'Barbell Row': ['Back'],
   'T-Bar Row': ['Back'],
-  'Lat Pulldown': ['Back'],
+  'Pull Up': ['Back', 'Biceps'],
   'Pull-Ups': ['Back'],
   'Deadlift': ['Back', 'Legs'],
   'Barbell Curl': ['Biceps'],
@@ -65,7 +122,6 @@ export const EXERCISE_MUSCLE_MAP: Record<string, string[]> = {
   'Squat': ['Legs'],
   'Romanian Deadlift': ['Legs', 'Back'],
   'Leg Press': ['Legs'],
-  'Leg Extension': ['Legs'],
   'Leg Curl': ['Legs'],
   'Calf Raises': ['Legs'],
 };
